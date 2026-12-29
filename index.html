@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>東京之旅 2027｜完整版（智慧 WhatsApp 解析 + 本機資料庫 + 自動英翻中）</title>
+  <title>東京之旅 2027｜雲端即時同步投票站</title>
   <style>
     :root {
       --bg: #f8f6f2;
@@ -36,7 +36,7 @@
     header {
       background: linear-gradient(135deg, #1f2a6b 0%, #3949ab 55%, #b8527d 100%);
       color: #fff;
-      padding: 28px 20px;
+      padding: 26px 20px;
     }
     .wrap { max-width: 1140px; margin: 0 auto; }
     .top-bar {
@@ -46,17 +46,29 @@
       align-items: flex-start;
       gap: 16px;
     }
-    h1 { margin: 0 0 6px; font-size: clamp(1.5rem, 3vw, 2.15rem); }
-    .subtitle { margin: 0; opacity: 0.92; font-size: 0.95rem; }
-    .db-pill {
+    h1 { margin: 0 0 6px; font-size: clamp(1.45rem, 3vw, 2.1rem); }
+    .subtitle { margin: 0; opacity: 0.92; font-size: 0.94rem; }
+    .sync-pill {
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 12px;
       padding: 10px 14px;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       line-height: 1.45;
+      min-width: 260px;
+      max-width: 390px;
     }
-    .header-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+      background: #fbbf24;
+    }
+    .dot.live { background: #34d399; }
+    .dot.err { background: #f87171; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 
     button, select, input, textarea { font-family: inherit; font-size: 0.95rem; }
     .btn {
@@ -68,9 +80,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: #fff; color: var(--indigo); }
     .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
@@ -81,9 +91,9 @@
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 14px;
-      margin: -22px auto 22px;
+      margin: -20px auto 20px;
       position: relative;
       z-index: 2;
     }
@@ -91,13 +101,13 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px 18px;
+      padding: 15px 18px;
       box-shadow: var(--shadow);
     }
     .stat-label { font-size: 0.82rem; color: var(--muted); }
-    .stat-val { font-size: 1.4rem; font-weight: 700; color: var(--indigo); margin-top: 2px; }
+    .stat-val { font-size: 1.35rem; font-weight: 700; color: var(--indigo); margin-top: 2px; }
 
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .tab {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -115,7 +125,7 @@
       border-radius: var(--radius);
       padding: 18px;
       box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
     input, select, textarea {
@@ -128,7 +138,7 @@
     }
     textarea { min-height: 76px; resize: vertical; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -140,7 +150,7 @@
       gap: 10px;
     }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .card-title { margin: 0; font-size: 1.12rem; }
+    .card-title { margin: 0; font-size: 1.1rem; }
     .badges { display: flex; flex-wrap: wrap; gap: 6px; }
     .badge {
       font-size: 0.76rem;
@@ -165,10 +175,9 @@
     }
     .comments { background: var(--surface-soft); border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; }
     .comment-item { margin-bottom: 5px; }
-    .comment-item:last-child { margin-bottom: 0; }
     .comment-form { display: flex; gap: 6px; margin-top: 8px; }
 
-    .days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
     .day-box { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: var(--surface-soft); }
     .day-box h3 { margin: 0 0 8px; font-size: 1rem; color: var(--indigo); }
     .day-item {
@@ -199,7 +208,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 20, 35, 0.5);
+      background: rgba(15, 20, 35, 0.52);
       display: none;
       align-items: center;
       justify-content: center;
@@ -210,10 +219,11 @@
     .modal {
       background: #fff;
       border-radius: var(--radius);
-      max-width: 540px;
+      max-width: 580px;
       width: 100%;
       padding: 22px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+      max-height: 90vh;
+      overflow-y: auto;
     }
     .form-row { margin-bottom: 12px; }
     .form-row label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 4px; }
@@ -237,28 +247,34 @@
     .toast.show { opacity: 1; transform: translateY(0); }
     .hidden { display: none; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <header>
     <div class="wrap">
       <div class="top-bar">
         <div>
-          <h1>東京之旅 2027｜意見收集與投票站</h1>
-          <p class="subtitle">2027.01.13 – 2027.01.23｜IndexedDB 主儲存 + 自動英翻中 + 智慧 WhatsApp 清單解析</p>
+          <h1>東京之旅 2027｜雲端即時同步投票站</h1>
+          <p class="subtitle">2027.01.13 – 2027.01.23｜跨裝置即時同步 + 自動英翻中 + WhatsApp 解析</p>
         </div>
-        <div class="db-pill" id="dbStatus">資料庫初始化中...</div>
+        <div class="sync-pill" id="syncStatus">
+          <span class="dot" id="syncDot"></span><span id="syncText">正在連線雲端...</span><br/>
+          <small id="roomLabel">房間：tokyo-2027</small>
+        </div>
       </div>
       <div class="header-actions">
-        <button class="btn btn-primary" onclick="openModal()">＋ 新增提議</button>
-        <button class="btn btn-ghost" onclick="openWaModal()">貼上 WhatsApp 匯入</button>
-        <button class="btn btn-ghost" onclick="copyWhatsApp()">複製 WhatsApp 摘要</button>
-        <button class="btn btn-ghost" onclick="createSnapshot()">建立本機快照</button>
+        <button class="btn btn-primary" onclick="openModal('add')">＋ 新增提議</button>
+        <button class="btn btn-ghost" onclick="copyShareLink()">複製分享連結</button>
+        <button class="btn btn-ghost" onclick="pullFromCloud(false)">立即重新拉取</button>
+        <button class="btn btn-ghost" onclick="openModal('wa')">貼上 WhatsApp 匯入</button>
+        <button class="btn btn-ghost" onclick="openModal('cloud')">雲端設定</button>
+        <button class="btn btn-ghost" onclick="copyWhatsApp()">複製摘要</button>
+        <button class="btn btn-ghost" onclick="createSnapshot()">本機快照</button>
         <button class="btn btn-ghost" onclick="exportJSON()">匯出 JSON</button>
         <label class="btn btn-ghost" style="cursor:pointer;">
           匯入 JSON
           <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;" />
         </label>
-        <button class="btn btn-ghost" onclick="resetDemo()">還原預設範例</button>
       </div>
     </div>
   </header>
@@ -269,7 +285,7 @@
     <div class="tabs">
       <button class="tab active" data-tab="board" onclick="switchTab('board')">意見投票板</button>
       <button class="tab" data-tab="itinerary" onclick="switchTab('itinerary')">每日行程草稿 (Day 1–11)</button>
-      <button class="tab" data-tab="storage" onclick="switchTab('storage')">本機資料庫管理</button>
+      <button class="tab" data-tab="storage" onclick="switchTab('storage')">本機快照備份</button>
     </div>
 
     <section id="tab-board">
@@ -302,7 +318,6 @@
 
     <section id="tab-itinerary" class="hidden">
       <div class="panel">
-        <p style="margin-top:0;color:var(--muted);">將提議項目分配到指定日期，方便群組討論動線。</p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
           <select id="assignItemSelect" style="max-width:340px;"></select>
           <select id="assignDaySelect" style="max-width:160px;"></select>
@@ -314,25 +329,18 @@
 
     <section id="tab-storage" class="hidden">
       <div class="panel">
-        <h3 style="margin-top:0;">本機快照（存在 IndexedDB `snapshots`）</h3>
-        <p style="color:var(--muted);margin-top:0;">大幅修改投票或行程前，建議先建立本機快照以便隨時還原。</p>
+        <h3 style="margin-top:0;">本機快照（僅存於目前裝置的 IndexedDB）</h3>
         <div id="snapshotsList"></div>
       </div>
     </section>
   </main>
 
-  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal-backdrop" id="modal-add" onclick="if(event.target===this)closeModals()">
     <div class="modal">
       <h3 style="margin-top:0;">新增旅遊提議</h3>
-      <div class="form-row">
-        <label>景點 / 活動名稱 *</label>
-        <input id="fTitle" placeholder="例如：東京迪士尼海洋 或 Tokyo DisneySea" />
-      </div>
+      <div class="form-row"><label>景點 / 活動名稱 *</label><input id="fTitle" placeholder="例如：東京迪士尼海洋 或 Tokyo DisneySea" /></div>
       <div class="form-2col">
-        <div class="form-row">
-          <label>提議人</label>
-          <input id="fAuthor" placeholder="例如：Tony" />
-        </div>
+        <div class="form-row"><label>提議人</label><input id="fAuthor" placeholder="例如：Tony" /></div>
         <div class="form-row">
           <label>分類</label>
           <select id="fCategory">
@@ -345,69 +353,55 @@
         </div>
       </div>
       <div class="form-2col">
-        <div class="form-row">
-          <label>區域</label>
-          <input id="fArea" placeholder="例如：池袋 或 Shibuya" />
-        </div>
-        <div class="form-row">
-          <label>預估人均預算 (JPY)</label>
-          <input type="number" id="fBudget" value="5000" />
-        </div>
+        <div class="form-row"><label>區域</label><input id="fArea" placeholder="例如：池袋" /></div>
+        <div class="form-row"><label>預估人均預算 (JPY)</label><input type="number" id="fBudget" value="5000" /></div>
       </div>
-      <div class="form-row">
-        <label>備註 / 理由</label>
-        <textarea id="fNote" placeholder="可輸入中文或英文，例如：想買耳機"></textarea>
-      </div>
+      <div class="form-row"><label>備註</label><textarea id="fNote" placeholder="可輸入中文或英文"></textarea></div>
       <div class="form-row" style="display:flex;align-items:center;gap:8px;background:var(--indigo-soft);padding:10px 12px;border-radius:10px;">
         <input type="checkbox" id="fAutoTranslate" checked style="width:auto;" />
-        <label for="fAutoTranslate" style="margin:0;cursor:pointer;font-weight:600;color:var(--indigo);">
-          自動偵測英文並翻譯成繁體中文（保留原文供對照）
-        </label>
+        <label for="fAutoTranslate" style="margin:0;cursor:pointer;color:var(--indigo);">自動偵測英文並翻譯成繁體中文</label>
       </div>
-      <div id="translateStatus" style="font-size:0.86rem;color:var(--muted);margin-bottom:10px;min-height:20px;"></div>
+      <div id="translateStatus" style="font-size:0.86rem;color:var(--muted);margin-bottom:10px;"></div>
       <div style="display:flex;justify-content:flex-end;gap:10px;">
-        <button class="btn btn-soft" onclick="closeModal()">取消</button>
-        <button class="btn btn-indigo" id="saveSuggestionBtn" onclick="addSuggestion()">儲存到本機資料庫</button>
+        <button class="btn btn-soft" onclick="closeModals()">取消</button>
+        <button class="btn btn-indigo" id="saveSuggestionBtn" onclick="addSuggestion()">儲存並同步</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="waBackdrop" onclick="if(event.target===this)closeWaModal()">
-    <div class="modal" style="max-width:640px;">
-      <h3 style="margin-top:0;">從 WhatsApp 清單批次匯入提議</h3>
-      <p style="font-size:0.88rem;color:var(--muted);margin-top:0;">
-        直接貼上群組清單（支援 <code>Tony:</code> 換行列表、<code>Others:</code>、括號備註自動拆離，並自動跳過「想去既地方(純粹分享)：」「後加」等標題）。
-      </p>
+  <div class="modal-backdrop" id="modal-wa" onclick="if(event.target===this)closeModals()">
+    <div class="modal">
+      <h3 style="margin-top:0;">從 WhatsApp 清單批次匯入</h3>
       <div class="form-row">
-        <textarea id="waInput" style="min-height:170px;" placeholder="範例：
-想去既地方(純粹分享)：
-
-Tony:
-長野
-池袋 Anime Tokyo Station
-一gbc 免費展
-滑雪
-中野百老匯(再去)
-咒術迴戰完結展
-
-後加
-
-Others:
-beyblade cafe
-e earphone(想買耳機)"></textarea>
+        <textarea id="waInput" style="min-height:150px;" placeholder="想去既地方(純粹分享)：&#10;&#10;Tony:&#10;長野&#10;池袋 Anime Tokyo Station&#10;中野百老匯(再去)&#10;&#10;Others:&#10;beyblade cafe&#10;e earphone(想買耳機)"></textarea>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
         <button class="btn btn-indigo btn-sm" onclick="parseWhatsAppText()">解析預覽</button>
-        <label style="display:flex;align-items:center;gap:6px;font-size:0.88rem;cursor:pointer;">
-          <input type="checkbox" id="waAutoTrans" checked style="width:auto;" />
-          匯入時自動英翻中
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.88rem;">
+          <input type="checkbox" id="waAutoTrans" checked style="width:auto;" /> 自動英翻中
         </label>
         <span id="waStatus" style="font-size:0.86rem;color:var(--muted);"></span>
       </div>
-      <div id="waPreview" style="max-height:240px;overflow-y:auto;margin-bottom:14px;"></div>
+      <div id="waPreview" style="margin-bottom:12px;"></div>
       <div style="display:flex;justify-content:flex-end;gap:10px;">
-        <button class="btn btn-soft" onclick="closeWaModal()">取消</button>
-        <button class="btn btn-indigo" id="waImportBtn" onclick="importWaSelected()">匯入勾選項目</button>
+        <button class="btn btn-soft" onclick="closeModals()">取消</button>
+        <button class="btn btn-indigo" id="waImportBtn" onclick="importWaSelected()">匯入並同步</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-cloud" onclick="if(event.target===this)closeModals()">
+    <div class="modal">
+      <h3 style="margin-top:0;">Supabase 即時同步設定</h3>
+      <div class="form-row"><label>Project URL</label><input id="cfgUrl" placeholder="https://xxxx.supabase.co" /></div>
+      <div class="form-row"><label>Anon / Publishable Key</label><input id="cfgKey" placeholder="sb_publishable_... 或 eyJ..." /></div>
+      <div class="form-row"><label>群組房間代號 (room_id)</label><input id="cfgRoom" placeholder="tokyo-2027" /></div>
+      <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">
+        建議直接寫進原始碼的 <code>DEFAULT_CLOUD</code> 再推上 GitHub Pages，朋友開手機就不用各自設定。
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn btn-soft" onclick="closeModals()">取消</button>
+        <button class="btn btn-indigo" onclick="saveCloudConfig()">儲存並重新連線</button>
       </div>
     </div>
   </div>
@@ -415,10 +409,16 @@ e earphone(想買耳機)"></textarea>
   <div class="toast" id="toast"></div>
 
   <script>
-    const DB_NAME = "TokyoTripDB_2027";
+    const DEFAULT_CLOUD = {
+      url: "",
+      anonKey: "",
+      roomId: "tokyo-2027"
+    };
+
+    const DB_NAME = "TokyoTripSyncDB_2027";
     const DB_VERSION = 1;
-    const LS_BACKUP_KEY = "tokyo_trip_2027_ls_backup";
-    const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("tokyo_trip_2027_sync") : null;
+    const LS_CFG_KEY = "tokyo_trip_2027_cloud_cfg_v2";
+    const LS_CACHE_PREFIX = "tokyo_trip_2027_cache_";
 
     const TOKYO_DICT = {
       "tokyo disneyland": "東京迪士尼樂園",
@@ -428,68 +428,54 @@ e earphone(想買耳機)"></textarea>
       "teamlab planets": "teamLab Planets TOKYO",
       "teamlab borderless": "teamLab Borderless",
       "mount fuji": "富士山",
-      "mt. fuji": "富士山",
       "kawaguchiko": "河口湖",
       "harry potter": "東京哈利波特影城",
       "akihabara": "秋葉原",
       "shinjuku": "新宿",
       "shibuya": "澀谷",
-      "asakusa": "淺草",
-      "tsukiji": "築地市場",
-      "ginza": "銀座",
-      "harajuku": "原宿",
-      "ueno": "上野",
       "ski": "滑雪體驗",
-      "skiing": "滑雪體驗",
       "beyblade cafe": "爆旋陀螺咖啡廳",
       "e earphone": "e☆earphone 耳機專門店"
     };
 
-    const DEFAULT_STATE = {
-      items: [
-        { id: 1, title: "東京迪士尼度假區", author: "群組熱門", category: "主題樂園", area: "舞濱", budget: 9500, votes: 6, mustGo: true, status: "已確認", note: "提前確認入園日與 DPA 預算。", comments: [], createdAt: 1 },
-        { id: 2, title: "富士山河口湖一日遊", author: "阿怡", category: "自然/郊外", area: "山梨縣", budget: 8000, votes: 5, mustGo: true, status: "待討論", note: "視天氣調整，留意巴士預約。", comments: [], createdAt: 2 },
-        { id: 3, title: "秋葉原電器街 & 動漫探索", author: "你", category: "動漫/科技", area: "秋葉原", budget: 4000, votes: 5, mustGo: false, status: "已確認", note: "模型、扭蛋與電子零件店。", comments: [], createdAt: 3 }
-      ],
-      days: Array.from({ length: 11 }, (_, i) => ({ day: i + 1, itemIds: [] })),
-      updatedAt: null
-    };
-
-    let db = null;
-    let state = structuredClone(DEFAULT_STATE);
-    let snapshots = [];
-    let waParsedItems = [];
-
-    function isMostlyEnglish(text) {
-      if (!text) return false;
-      const trimmed = text.trim();
-      const enMatches = trimmed.match(/[A-Za-z]/g) || [];
-      const zhMatches = trimmed.match(/[\u4e00-\u9fff]/g) || [];
-      return enMatches.length >= 2 && zhMatches.length <= enMatches.length * 0.3;
+    function createEmptyDays() {
+      return Array.from({ length: 11 }, (_, i) => ({ day: i + 1, itemIds: [] }));
     }
 
-    async function translateEnToZhTW(text) {
-      const clean = text.trim();
-      if (!clean || !isMostlyEnglish(clean)) return { text: clean, translated: false };
+    function getQueryRoom() {
+      const r = new URLSearchParams(window.location.search).get("room");
+      return r ? r.trim() : "";
+    }
 
-      const lower = clean.toLowerCase();
-      if (TOKYO_DICT[lower]) {
-        return { text: `${TOKYO_DICT[lower]} (${clean})`, translated: true };
-      }
-
+    function loadCloudConfig() {
+      const urlRoom = getQueryRoom();
       try {
-        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|zh-TW`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("API error");
-        const data = await res.json();
-        const zh = data?.responseData?.translatedText;
-        if (zh && zh.trim() && zh.toLowerCase() !== lower) {
-          return { text: `${zh.trim()} (${clean})`, translated: true };
-        }
-      } catch (err) {
-        console.warn("自動翻譯失敗，保留原文：", err);
+        const saved = JSON.parse(localStorage.getItem(LS_CFG_KEY) || "null");
+        return {
+          url: (DEFAULT_CLOUD.url || saved?.url || "").trim(),
+          anonKey: (DEFAULT_CLOUD.anonKey || saved?.anonKey || "").trim(),
+          roomId: (urlRoom || saved?.roomId || DEFAULT_CLOUD.roomId || "tokyo-2027").trim()
+        };
+      } catch {
+        return { ...DEFAULT_CLOUD, roomId: urlRoom || DEFAULT_CLOUD.roomId };
       }
-      return { text: clean, translated: false };
+    }
+
+    let cloudCfg = loadCloudConfig();
+    let supa = null;
+    let rtChannel = null;
+    let pollTimer = null;
+    let db = null;
+    let state = { items: [], days: createEmptyDays(), updatedAt: null };
+    let snapshots = [];
+    let waParsedItems = [];
+    let isSavingCloud = false;
+
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById("syncDot");
+      dot.className = "dot " + (mode === "live" ? "live" : mode === "err" ? "err" : "");
+      document.getElementById("syncText").textContent = text;
+      document.getElementById("roomLabel").textContent = `房間：${cloudCfg.roomId}`;
     }
 
     function openDB() {
@@ -497,86 +483,234 @@ e earphone(想買耳機)"></textarea>
         if (!("indexedDB" in window)) return reject(new Error("no indexedDB"));
         const req = indexedDB.open(DB_NAME, DB_VERSION);
         req.onupgradeneeded = (e) => {
-          const database = e.target.result;
-          if (!database.objectStoreNames.contains("state")) database.createObjectStore("state", { keyPath: "id" });
-          if (!database.objectStoreNames.contains("snapshots")) database.createObjectStore("snapshots", { keyPath: "snapId" });
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains("cache")) d.createObjectStore("cache", { keyPath: "roomId" });
+          if (!d.objectStoreNames.contains("snapshots")) d.createObjectStore("snapshots", { keyPath: "snapId" });
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
     }
 
-    function idbGetAll(storeName) {
+    function idbGetAll(store) {
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(storeName, "readonly");
-        const req = tx.objectStore(storeName).getAll();
+        const tx = db.transaction(store, "readonly");
+        const req = tx.objectStore(store).getAll();
         req.onsuccess = () => resolve(req.result || []);
         req.onerror = () => reject(req.error);
       });
     }
 
-    function idbPut(storeName, value) {
+    function idbPut(store, val) {
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(storeName, "readwrite");
-        const req = tx.objectStore(storeName).put(value);
+        const tx = db.transaction(store, "readwrite");
+        const req = tx.objectStore(store).put(val);
         req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error);
       });
     }
 
-    async function persistAll(broadcast = true) {
-      state.updatedAt = new Date().toISOString();
-      try { localStorage.setItem(LS_BACKUP_KEY, JSON.stringify(state)); } catch {}
-      if (db) await idbPut("state", { id: "current", ...state });
-      await updateDbStatus();
-      if (broadcast && channel) channel.postMessage({ type: "updated" });
+    function saveLocalCache(nextState) {
+      const normalized = {
+        items: Array.isArray(nextState?.items) ? nextState.items : [],
+        days: Array.isArray(nextState?.days) && nextState.days.length === 11 ? nextState.days : createEmptyDays(),
+        updatedAt: nextState?.updatedAt || new Date().toISOString()
+      };
+      try { localStorage.setItem(LS_CACHE_PREFIX + cloudCfg.roomId, JSON.stringify(normalized)); } catch {}
+      if (db) idbPut("cache", { roomId: cloudCfg.roomId, ...normalized }).catch(() => {});
+      return normalized;
     }
 
-    async function loadInitialData() {
+    async function loadLocalCache() {
+      if (db) {
+        const rows = await idbGetAll("cache");
+        const found = rows.find(r => r.roomId === cloudCfg.roomId);
+        if (found) return { items: found.items || [], days: found.days || createEmptyDays(), updatedAt: found.updatedAt || null };
+      }
       try {
-        db = await openDB();
-        const rows = await idbGetAll("state");
-        const current = rows.find(r => r.id === "current");
-        if (current && Array.isArray(current.items)) {
-          state = { items: current.items, days: current.days || DEFAULT_STATE.days, updatedAt: current.updatedAt || null };
-        } else {
-          const rawLs = localStorage.getItem(LS_BACKUP_KEY);
-          if (rawLs) {
-            const parsed = JSON.parse(rawLs);
-            if (Array.isArray(parsed.items)) state = parsed;
-          }
-          await persistAll(false);
-        }
-        snapshots = (await idbGetAll("snapshots")).sort((a, b) => b.snapId - a.snapId);
-      } catch {
-        const rawLs = localStorage.getItem(LS_BACKUP_KEY);
-        if (rawLs) {
-          try { state = JSON.parse(rawLs); } catch {}
-        }
-      }
-      await updateDbStatus();
-      renderBoard();
-      renderItinerary();
-      renderSnapshots();
+        const raw = JSON.parse(localStorage.getItem(LS_CACHE_PREFIX + cloudCfg.roomId) || "null");
+        if (raw) return { items: raw.items || [], days: raw.days || createEmptyDays(), updatedAt: raw.updatedAt || null };
+      } catch {}
+      return { items: [], days: createEmptyDays(), updatedAt: null };
     }
 
-    async function updateDbStatus() {
-      const el = document.getElementById("dbStatus");
-      const engine = db ? "IndexedDB + localStorage" : "僅 localStorage";
-      let usageText = "";
-      if (navigator.storage?.estimate) {
-        const est = await navigator.storage.estimate();
-        usageText = `｜已用約 ${Math.round((est.usage || 0) / 1024)} KB`;
+    function initSupabase() {
+      if (rtChannel && supa) {
+        supa.removeChannel(rtChannel);
+        rtChannel = null;
       }
-      const timeText = state.updatedAt ? new Date(state.updatedAt).toLocaleTimeString("zh-Hant") : "尚未存檔";
-      el.innerHTML = `<strong>${engine}</strong>${usageText}<br/>最後寫入：${timeText}`;
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+      if (!cloudCfg.url || !cloudCfg.anonKey || !window.supabase) {
+        supa = null;
+        setSyncStatus("err", "未設定雲端（僅本機快取）");
+        return false;
+      }
+      supa = window.supabase.createClient(cloudCfg.url, cloudCfg.anonKey);
+      rtChannel = supa
+        .channel("room-" + cloudCfg.roomId)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "trip_rooms", filter: `room_id=eq.${cloudCfg.roomId}` },
+          (payload) => {
+            if (isSavingCloud) return;
+            const row = payload.new;
+            if (!row?.payload) return;
+            state = saveLocalCache({ ...row.payload, updatedAt: row.updated_at });
+            renderAll();
+            showToast("收到其他成員的即時更新");
+          }
+        )
+        .on("broadcast", { event: "room-sync" }, () => {
+          if (!isSavingCloud) pullFromCloud(true);
+        })
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") setSyncStatus("live", "雲端即時同步中");
+        });
+
+      pollTimer = setInterval(() => {
+        if (!isSavingCloud) pullFromCloud(true);
+      }, 12000);
+      return true;
+    }
+
+    async function pullFromCloud(silent = false) {
+      if (!supa) return;
+      const { data, error } = await supa
+        .from("trip_rooms")
+        .select("payload, updated_at")
+        .eq("room_id", cloudCfg.roomId)
+        .maybeSingle();
+
+      if (error) {
+        setSyncStatus("err", "讀取失敗：" + error.message);
+        if (!silent) showToast("雲端讀取失敗，請檢查 URL/Key/RLS");
+        return;
+      }
+      if (!data) {
+        const emptyPayload = { items: [], days: createEmptyDays() };
+        const { error: insErr } = await supa
+          .from("trip_rooms")
+          .upsert({ room_id: cloudCfg.roomId, payload: emptyPayload, updated_at: new Date().toISOString() })
+          .select("room_id");
+        if (insErr) {
+          setSyncStatus("err", "建房失敗：" + insErr.message);
+          return;
+        }
+        state = saveLocalCache(emptyPayload);
+        setSyncStatus("live", "雲端房間已就緒（空清單）");
+        renderAll();
+        return;
+      }
+      const cloudTime = new Date(data.updated_at || 0).getTime();
+      const localTime = new Date(state.updatedAt || 0).getTime();
+      if (!silent || cloudTime !== localTime) {
+        state = saveLocalCache({ ...data.payload, updatedAt: data.updated_at });
+        setSyncStatus("live", "雲端即時同步中");
+        renderAll();
+      }
+    }
+
+    async function commitState(nextState) {
+      state = saveLocalCache({ ...nextState, updatedAt: new Date().toISOString() });
+      renderAll();
+
+      if (!supa) {
+        showToast("已存於本機（設定雲端後可跨裝置同步）");
+        return;
+      }
+      isSavingCloud = true;
+      try {
+        const { data, error } = await supa
+          .from("trip_rooms")
+          .upsert({
+            room_id: cloudCfg.roomId,
+            payload: { items: state.items, days: state.days },
+            updated_at: state.updatedAt
+          })
+          .select("updated_at");
+
+        if (error || !data?.length) {
+          const msg = error?.message || "未回傳寫入結果（請檢查 RLS/GRANT）";
+          setSyncStatus("err", "同步失敗：" + msg);
+          showToast("雲端同步失敗：" + msg);
+          return;
+        }
+        state = saveLocalCache({ items: state.items, days: state.days, updatedAt: data[0].updated_at });
+        setSyncStatus("live", "雲端即時同步中");
+        rtChannel?.send({ type: "broadcast", event: "room-sync", payload: { roomId: cloudCfg.roomId } });
+      } finally {
+        setTimeout(() => { isSavingCloud = false; }, 350);
+      }
+    }
+
+    function copyShareLink() {
+      const url = new URL(window.location.href);
+      url.searchParams.set("room", cloudCfg.roomId);
+      navigator.clipboard?.writeText(url.toString());
+      showToast("已複製房間分享連結");
+    }
+
+    function isMostlyEnglish(text) {
+      if (!text) return false;
+      const t = text.trim();
+      const en = t.match(/[A-Za-z]/g) || [];
+      const zh = t.match(/[\u4e00-\u9fff]/g) || [];
+      return en.length >= 2 && zh.length <= en.length * 0.3;
+    }
+
+    async function translateEnToZhTW(text) {
+      const clean = text.trim();
+      if (!clean || !isMostlyEnglish(clean)) return clean;
+      const lower = clean.toLowerCase();
+      if (TOKYO_DICT[lower]) return `${TOKYO_DICT[lower]} (${clean})`;
+      try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|zh-TW`);
+        const data = await res.json();
+        const zh = data?.responseData?.translatedText;
+        if (zh && zh.trim() && zh.toLowerCase() !== lower) return `${zh.trim()} (${clean})`;
+      } catch {}
+      return clean;
     }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2200);
+      setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function openModal(which) {
+      closeModals();
+      if (which === "cloud") {
+        document.getElementById("cfgUrl").value = cloudCfg.url;
+        document.getElementById("cfgKey").value = cloudCfg.anonKey;
+        document.getElementById("cfgRoom").value = cloudCfg.roomId;
+      }
+      document.getElementById("modal-" + which).classList.add("open");
+    }
+    function closeModals() {
+      document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+    }
+
+    async function saveCloudConfig() {
+      cloudCfg = {
+        url: document.getElementById("cfgUrl").value.trim(),
+        anonKey: document.getElementById("cfgKey").value.trim(),
+        roomId: document.getElementById("cfgRoom").value.trim() || "tokyo-2027"
+      };
+      localStorage.setItem(LS_CFG_KEY, JSON.stringify(cloudCfg));
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set("room", cloudCfg.roomId);
+      history.replaceState(null, "", nextUrl.toString());
+      closeModals();
+      state = await loadLocalCache();
+      renderAll();
+      initSupabase();
+      await pullFromCloud(false);
+      showToast("已更新雲端設定");
     }
 
     function switchTab(tab) {
@@ -584,8 +718,13 @@ e earphone(想買耳機)"></textarea>
       document.getElementById("tab-board").classList.toggle("hidden", tab !== "board");
       document.getElementById("tab-itinerary").classList.toggle("hidden", tab !== "itinerary");
       document.getElementById("tab-storage").classList.toggle("hidden", tab !== "storage");
-      if (tab === "itinerary") renderItinerary();
-      if (tab === "storage") renderSnapshots();
+    }
+
+    function renderAll() {
+      renderStats();
+      renderBoard();
+      renderItinerary();
+      renderSnapshots();
     }
 
     function renderStats() {
@@ -595,12 +734,11 @@ e earphone(想買耳機)"></textarea>
         <div class="stat-card"><div class="stat-label">總提議數</div><div class="stat-val">${state.items.length} 項</div></div>
         <div class="stat-card"><div class="stat-label">已確認</div><div class="stat-val">${confirmed} 項</div></div>
         <div class="stat-card"><div class="stat-label">最高票</div><div class="stat-val" style="font-size:1.05rem;">${top ? esc(top.title) : "—"}</div></div>
-        <div class="stat-card"><div class="stat-label">本機快照數</div><div class="stat-val">${snapshots.length} 份</div></div>
+        <div class="stat-card"><div class="stat-label">本機快照</div><div class="stat-val">${snapshots.length} 份</div></div>
       `;
     }
 
     function renderBoard() {
-      renderStats();
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const cat = document.getElementById("categoryFilter").value;
       const status = document.getElementById("statusFilter").value;
@@ -614,7 +752,13 @@ e earphone(想買耳機)"></textarea>
       if (sort === "budget_asc") list.sort((a, b) => (a.budget || 0) - (b.budget || 0));
       if (sort === "newest") list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-      document.getElementById("cardsGrid").innerHTML = list.map(item => {
+      const grid = document.getElementById("cardsGrid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);">目前沒有提議。按「＋ 新增提議」或「貼上 WhatsApp 匯入」即可開始。</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(item => {
         const cls = item.status === "已確認" ? "ok" : item.status === "備選" ? "warn" : "";
         const commentsHtml = (item.comments || []).map(c => `<div class="comment-item"><strong>${esc(c.who)}：</strong>${esc(c.text)}</div>`).join("");
         return `
@@ -653,37 +797,28 @@ e earphone(想買耳機)"></textarea>
       }).join("");
     }
 
-    function openModal() {
-      document.getElementById("translateStatus").textContent = "";
-      document.getElementById("modalBackdrop").classList.add("open");
-    }
-    function closeModal() { document.getElementById("modalBackdrop").classList.remove("open"); }
-
     async function addSuggestion() {
       const rawTitle = document.getElementById("fTitle").value.trim();
       if (!rawTitle) return showToast("請輸入名稱");
-      const saveBtn = document.getElementById("saveSuggestionBtn");
+      const btn = document.getElementById("saveSuggestionBtn");
       const statusEl = document.getElementById("translateStatus");
-      const autoTrans = document.getElementById("fAutoTranslate")?.checked;
+      const autoTrans = document.getElementById("fAutoTranslate").checked;
 
       let title = rawTitle;
       let area = document.getElementById("fArea").value.trim();
       let note = document.getElementById("fNote").value.trim();
 
-      saveBtn.disabled = true;
+      btn.disabled = true;
       try {
         if (autoTrans && (isMostlyEnglish(title) || isMostlyEnglish(area) || isMostlyEnglish(note))) {
-          statusEl.textContent = "偵測到英文，正在自動翻譯成繁體中文...";
-          const [tRes, aRes, nRes] = await Promise.all([
+          statusEl.textContent = "偵測到英文，正在自動翻譯...";
+          [title, area, note] = await Promise.all([
             translateEnToZhTW(title),
             translateEnToZhTW(area),
             translateEnToZhTW(note)
           ]);
-          title = tRes.text;
-          area = aRes.text;
-          note = nRes.text;
         }
-        state.items.push({
+        const nextItems = [...state.items, {
           id: Date.now(),
           title,
           author: document.getElementById("fAuthor").value.trim() || "旅伴",
@@ -696,134 +831,64 @@ e earphone(想買耳機)"></textarea>
           note,
           comments: [],
           createdAt: Date.now()
-        });
-        await persistAll();
-        closeModal();
+        }];
+        await commitState({ ...state, items: nextItems });
+        closeModals();
         document.getElementById("fTitle").value = "";
         document.getElementById("fArea").value = "";
         document.getElementById("fNote").value = "";
         statusEl.textContent = "";
-        renderBoard();
-        showToast("已新增並寫入本機資料庫");
       } finally {
-        saveBtn.disabled = false;
+        btn.disabled = false;
       }
     }
-
-    function openWaModal() {
-      document.getElementById("waStatus").textContent = "";
-      document.getElementById("waPreview").innerHTML = "";
-      waParsedItems = [];
-      document.getElementById("waBackdrop").classList.add("open");
-    }
-    function closeWaModal() { document.getElementById("waBackdrop").classList.remove("open"); }
 
     function guessCategory(text) {
       const t = text.toLowerCase();
-      if (/disney|harry potter|樂園|影城|universal/.test(t)) return "主題樂園";
-      if (/fuji|富士山|河口湖|長野|公園|神社|寺|湖|山|海/.test(t)) return "自然/郊外";
-      if (/akihabara|秋葉原|anime|中野|百老匯|咒術|gbc|展|teamlab|beyblade|動漫|模型|高達|gundam|電器|earphone|耳機/.test(t)) return "動漫/科技";
-      if (/ski|滑雪|drift|甩尾|溫泉|onsen|體驗/.test(t)) return "戶外/體驗";
+      if (/disney|harry potter|樂園|影城/.test(t)) return "主題樂園";
+      if (/fuji|富士山|河口湖|長野|神社|寺|湖|山/.test(t)) return "自然/郊外";
+      if (/akihabara|秋葉原|anime|中野|百老匯|咒術|gbc|展|teamlab|beyblade|earphone|耳機/.test(t)) return "動漫/科技";
+      if (/ski|滑雪|drift|甩尾|溫泉|體驗/.test(t)) return "戶外/體驗";
       return "美食/逛街";
     }
 
-    // 判斷是否為「非景點的純標題 / 分隔線」
     function isNonPlaceHeader(line) {
       const cleaned = line.replace(/[:：\s]+$/g, "").trim();
       if (!cleaned) return true;
-      // 像「想去既地方(純粹分享)」、「後加」、「更新」、「清單」、「其他」等標題字眼
-      if (/(想去既地方|想去嘅地方|想去的地方|純粹分享|意見清單|行程清單|旅遊清單)/.test(cleaned)) return true;
-      if (/^(後加|補充|新增|更新|備註|備選|其他|others|other|list|note|notes|===+|---+)$/i.test(cleaned)) return true;
+      if (/(想去既地方|想去嘅地方|想去的地方|純粹分享|意見清單|行程清單)/.test(cleaned)) return true;
+      if (/^(後加|補充|新增|更新|備註|備選|其他|others|other|===+|---+)$/i.test(cleaned)) return true;
       return false;
     }
 
-    // 拆離括號內的備註，例如：e earphone(想買耳機) -> { title: "e earphone", note: "想買耳機" }
     function splitTitleAndNote(text) {
       const m = text.match(/^(.+?)\s*[(（]([^)）]+)[)）]\s*$/);
-      if (m) {
-        return { title: m[1].trim(), note: m[2].trim() };
-      }
-      return { title: text.trim(), note: "" };
+      return m ? { title: m[1].trim(), note: m[2].trim() } : { title: text.trim(), note: "" };
     }
 
     function parseWhatsAppText() {
       const raw = document.getElementById("waInput").value.trim();
-      const preview = document.getElementById("waPreview");
-      const status = document.getElementById("waStatus");
-      if (!raw) {
-        status.textContent = "請先貼上 WhatsApp 文字。";
-        return;
-      }
-
       const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const skipRe = /(已略過|omitted|joined using|added|removed|created group|Messages and calls are end-to-end encrypted)/i;
-
       let currentAuthor = "WhatsApp 群組";
       waParsedItems = [];
 
       for (const line of lines) {
-        if (skipRe.test(line)) continue;
-
-        // 1. 檢查是否為整行只有「人名:」或「Others:」（用來切換提議人區塊，本身不加入景點）
-        const sectionAuthor = line.match(/^([^:：]{1,20})[:：]$/);
-        if (sectionAuthor) {
-          const label = sectionAuthor[1].trim();
-          if (!isNonPlaceHeader(label)) {
-            currentAuthor = label;
-          }
+        const sec = line.match(/^([^:：]{1,20})[:：]$/);
+        if (sec) {
+          if (!isNonPlaceHeader(sec[1])) currentAuthor = sec[1].trim();
           continue;
         }
-
-        // 2. 跳過純標題或分隔線（例如：想去既地方(純粹分享)：、後加）
         if (isNonPlaceHeader(line)) continue;
-
-        let author = currentAuthor;
-        let content = line;
-
-        // 3. 相容 WhatsApp 匯出格式：[29/12/2026, 01:20] 名字: 內容
-        const waExport = line.match(/^(?:\[[^\]]+\]\s*|\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}:\d{2}(?:\s*[APMapm]{2})?\s*-\s*)([^:：]+)[:：]\s*(.+)$/);
-        if (waExport) {
-          author = waExport[1].trim();
-          content = waExport[2].trim();
-          if (isNonPlaceHeader(content)) continue;
-        } else {
-          // 相容單行「名字: 內容」
-          const simplePair = line.match(/^([^:：]{1,16})[:：]\s*(.+)$/);
-          if (simplePair && !/^https?$/i.test(simplePair[1].trim())) {
-            author = simplePair[1].trim();
-            content = simplePair[2].trim();
-          }
-        }
-
-        content = content.replace(/^[-*•\d.\s]+/, "").trim();
-        if (content.length < 2 || isNonPlaceHeader(content)) continue;
-
-        const { title, note } = splitTitleAndNote(content);
-        if (!title) continue;
-
-        waParsedItems.push({
-          checked: true,
-          author,
-          title,
-          note,
-          category: guessCategory(`${title} ${note}`)
-        });
+        const clean = line.replace(/^[-*•\d.\s]+/, "").trim();
+        if (clean.length < 2 || isNonPlaceHeader(clean)) continue;
+        const { title, note } = splitTitleAndNote(clean);
+        waParsedItems.push({ checked: true, author: currentAuthor, title, note, category: guessCategory(`${title} ${note}`) });
       }
 
-      if (!waParsedItems.length) {
-        preview.innerHTML = `<div style="color:var(--muted);font-size:0.9rem;">找不到可解析的景點提議。</div>`;
-        status.textContent = "";
-        return;
-      }
-
-      status.textContent = `已解析出 ${waParsedItems.length} 個地點（已自動略過標題與分類字眼），勾選後按匯入。`;
-      preview.innerHTML = waParsedItems.map((it, idx) => `
-        <label style="display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px;background:var(--surface-soft);cursor:pointer;">
-          <input type="checkbox" ${it.checked ? "checked" : ""} onchange="waParsedItems[${idx}].checked=this.checked" style="width:auto;margin-top:4px;" />
-          <div style="font-size:0.9rem;">
-            <strong>${esc(it.title)}</strong>${it.note ? ` <span style="color:var(--sakura);font-size:0.84rem;">（備註：${esc(it.note)}）</span>` : ""}
-            <div style="font-size:0.8rem;color:var(--muted);">提議人：${esc(it.author)} ｜ 自動分類：${esc(it.category)}</div>
-          </div>
+      document.getElementById("waStatus").textContent = `已解析出 ${waParsedItems.length} 個地點`;
+      document.getElementById("waPreview").innerHTML = waParsedItems.map((it, i) => `
+        <label style="display:flex;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px;background:var(--surface-soft);">
+          <input type="checkbox" ${it.checked ? "checked" : ""} onchange="waParsedItems[${i}].checked=this.checked" style="width:auto;" />
+          <div><strong>${esc(it.title)}</strong>${it.note ? ` <span style="color:var(--sakura);">（${esc(it.note)}）</span>` : ""}<div style="font-size:0.8rem;color:var(--muted);">提議：${esc(it.author)}｜${esc(it.category)}</div></div>
         </label>
       `).join("");
     }
@@ -831,177 +896,129 @@ e earphone(想買耳機)"></textarea>
     async function importWaSelected() {
       const selected = waParsedItems.filter(i => i.checked);
       if (!selected.length) return showToast("請至少勾選一項");
-
       const btn = document.getElementById("waImportBtn");
-      const status = document.getElementById("waStatus");
       const autoTrans = document.getElementById("waAutoTrans").checked;
-
       btn.disabled = true;
       try {
-        if (autoTrans) status.textContent = "正在翻譯英文並寫入本機資料庫...";
-        for (const item of selected) {
-          let title = item.title;
-          if (autoTrans && isMostlyEnglish(title)) {
-            const res = await translateEnToZhTW(title);
-            title = res.text;
-          }
-          state.items.push({
-            id: Date.now() + Math.floor(Math.random() * 1000),
+        const added = [];
+        for (const it of selected) {
+          const title = autoTrans && isMostlyEnglish(it.title) ? await translateEnToZhTW(it.title) : it.title;
+          added.push({
+            id: Date.now() + Math.floor(Math.random() * 10000),
             title,
-            author: item.author,
-            category: item.category,
+            author: it.author,
+            category: it.category,
             area: "",
             budget: 0,
             votes: 1,
             mustGo: false,
             status: "待討論",
-            note: item.note || "自 WhatsApp 清單匯入",
+            note: it.note || "自 WhatsApp 清單匯入",
             comments: [],
             createdAt: Date.now()
           });
         }
-        await persistAll();
-        closeWaModal();
-        renderBoard();
-        showToast(`已成功匯入 ${selected.length} 項地點提議！`);
+        await commitState({ ...state, items: [...state.items, ...added] });
+        closeModals();
+        showToast(`已匯入 ${added.length} 項`);
       } finally {
         btn.disabled = false;
       }
     }
 
     async function voteItem(id) {
-      const it = state.items.find(x => x.id === id);
-      if (!it) return;
-      it.votes += 1;
-      await persistAll();
-      renderBoard();
+      await commitState({ ...state, items: state.items.map(x => x.id === id ? { ...x, votes: x.votes + 1 } : x) });
     }
-
     async function toggleMustGo(id) {
-      const it = state.items.find(x => x.id === id);
-      if (!it) return;
-      it.mustGo = !it.mustGo;
-      await persistAll();
-      renderBoard();
+      await commitState({ ...state, items: state.items.map(x => x.id === id ? { ...x, mustGo: !x.mustGo } : x) });
     }
-
     async function changeStatus(id, status) {
-      const it = state.items.find(x => x.id === id);
-      if (!it) return;
-      it.status = status;
-      await persistAll();
-      renderBoard();
+      await commitState({ ...state, items: state.items.map(x => x.id === id ? { ...x, status } : x) });
     }
-
     async function deleteItem(id) {
-      state.items = state.items.filter(x => x.id !== id);
-      state.days.forEach(d => d.itemIds = d.itemIds.filter(x => x !== id));
-      await persistAll();
-      renderBoard();
-      showToast("已刪除");
+      await commitState({
+        ...state,
+        items: state.items.filter(x => x.id !== id),
+        days: state.days.map(d => ({ ...d, itemIds: d.itemIds.filter(x => x !== id) }))
+      });
     }
-
     async function addComment(e, id) {
       e.preventDefault();
       const [who, text] = [...e.target.querySelectorAll("input")].map(i => i.value.trim());
       if (!who || !text) return;
-      const it = state.items.find(x => x.id === id);
-      if (!it) return;
-      it.comments.push({ who, text });
-      e.target.querySelectorAll("input")[1].value = "";
-      await persistAll();
-      renderBoard();
+      await commitState({
+        ...state,
+        items: state.items.map(x => x.id === id ? { ...x, comments: [...(x.comments || []), { who, text }] } : x)
+      });
     }
 
     function renderItinerary() {
       const selItem = document.getElementById("assignItemSelect");
       const selDay = document.getElementById("assignDaySelect");
-      selItem.innerHTML = state.items.map(i => `<option value="${i.id}">${esc(i.title)}（${esc(i.status)}）</option>`).join("");
+      selItem.innerHTML = state.items.map(i => `<option value="${i.id}">${esc(i.title)}</option>`).join("");
       selDay.innerHTML = state.days.map(d => `<option value="${d.day}">Day ${d.day}</option>`).join("");
-      const dates = ["01/13","01/14","01/15","01/16","01/17","01/18","01/19","01/20","01/21","01/22","01/23"];
-      document.getElementById("daysGrid").innerHTML = state.days.map((d, idx) => {
-        const html = d.itemIds.map(id => {
-          const it = state.items.find(x => x.id === id);
-          return it ? `<div class="day-item"><span>${esc(it.title)}</span><button class="btn btn-soft btn-sm" onclick="removeFromDay(${d.day},${id})">移除</button></div>` : "";
-        }).join("");
-        return `<div class="day-box"><h3>Day ${d.day}（${dates[idx] || ""}）</h3>${html || `<span style="color:var(--muted);font-size:0.86rem;">尚未安排</span>`}</div>`;
-      }).join("");
+      document.getElementById("daysGrid").innerHTML = state.days.map(d => `
+        <div class="day-box">
+          <h3>Day ${d.day}</h3>
+          ${d.itemIds.map(id => {
+            const it = state.items.find(x => x.id === id);
+            return it ? `<div class="day-item"><span>${esc(it.title)}</span><button class="btn btn-soft btn-sm" onclick="removeFromDay(${d.day},${id})">移除</button></div>` : "";
+          }).join("") || `<span style="color:var(--muted);font-size:0.86rem;">尚未安排</span>`}
+        </div>
+      `).join("");
     }
 
     async function assignToDay() {
       const itemId = Number(document.getElementById("assignItemSelect").value);
       const dayNum = Number(document.getElementById("assignDaySelect").value);
-      const d = state.days.find(x => x.day === dayNum);
-      if (d && !d.itemIds.includes(itemId)) {
-        d.itemIds.push(itemId);
-        await persistAll();
-        renderItinerary();
-        showToast(`已加入 Day ${dayNum}`);
-      }
+      if (!itemId) return;
+      await commitState({
+        ...state,
+        days: state.days.map(d => d.day === dayNum && !d.itemIds.includes(itemId) ? { ...d, itemIds: [...d.itemIds, itemId] } : d)
+      });
     }
 
     async function removeFromDay(dayNum, itemId) {
-      const d = state.days.find(x => x.day === dayNum);
-      if (!d) return;
-      d.itemIds = d.itemIds.filter(x => x !== itemId);
-      await persistAll();
-      renderItinerary();
+      await commitState({
+        ...state,
+        days: state.days.map(d => d.day === dayNum ? { ...d, itemIds: d.itemIds.filter(x => x !== itemId) } : d)
+      });
     }
 
     async function createSnapshot() {
-      const snap = {
-        snapId: Date.now(),
-        createdAt: new Date().toLocaleString("zh-Hant"),
-        count: state.items.length,
-        data: structuredClone(state)
-      };
+      const snap = { snapId: Date.now(), createdAt: new Date().toLocaleString("zh-Hant"), count: state.items.length, data: structuredClone(state) };
       if (db) await idbPut("snapshots", snap);
       snapshots.unshift(snap);
-      renderStats();
-      renderSnapshots();
+      renderAll();
       showToast("已建立本機快照");
     }
 
     async function restoreSnapshot(snapId) {
       const snap = snapshots.find(s => s.snapId === snapId);
       if (!snap) return;
-      state = structuredClone(snap.data);
-      await persistAll();
-      renderBoard();
-      renderItinerary();
+      await commitState(snap.data);
       showToast("已還原快照");
     }
 
     function renderSnapshots() {
       const box = document.getElementById("snapshotsList");
-      if (!snapshots.length) {
-        box.innerHTML = `<div style="color:var(--muted);">目前尚無快照。</div>`;
-        return;
-      }
-      box.innerHTML = snapshots.map(s => `
-        <div class="snap-row">
-          <div><strong>${esc(s.createdAt)}</strong>｜${s.count} 項提議</div>
-          <button class="btn btn-indigo btn-sm" onclick="restoreSnapshot(${s.snapId})">還原此版本</button>
-        </div>
-      `).join("");
+      box.innerHTML = snapshots.length
+        ? snapshots.map(s => `<div class="snap-row"><div><strong>${esc(s.createdAt)}</strong>｜${s.count} 項</div><button class="btn btn-indigo btn-sm" onclick="restoreSnapshot(${s.snapId})">還原</button></div>`).join("")
+        : `<div style="color:var(--muted);">尚無本機快照</div>`;
     }
 
     function copyWhatsApp() {
-      const sorted = [...state.items].sort((a, b) => b.votes - a.votes);
-      const lines = [
-        "🗼 東京之旅 2027 意見投票摘要（01/13–01/23）",
-        ...sorted.map((i, idx) => `${idx + 1}. ${i.title}｜👍 ${i.votes}票｜${i.status}${i.mustGo ? " ★必去" : ""}`)
-      ];
+      const lines = ["🗼 東京之旅 2027 即時投票摘要", ...[...state.items].sort((a, b) => b.votes - a.votes).map((i, idx) => `${idx + 1}. ${i.title}｜👍 ${i.votes}票｜${i.status}`)];
       navigator.clipboard?.writeText(lines.join("\n"));
-      showToast("已複製 WhatsApp 摘要！");
+      showToast("已複製摘要");
     }
 
     function exportJSON() {
-      const blob = new Blob([JSON.stringify({ state, snapshots }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ roomId: cloudCfg.roomId, state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "tokyo_trip_2027_wa_v2.json";
+      a.download = `tokyo_trip_${cloudCfg.roomId}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1011,34 +1028,28 @@ e earphone(想買耳機)"></textarea>
       if (!file) return;
       try {
         const parsed = JSON.parse(await file.text());
-        const nextState = parsed.state || parsed;
-        if (!Array.isArray(nextState.items)) throw new Error();
-        state = { items: nextState.items, days: nextState.days || DEFAULT_STATE.days, updatedAt: new Date().toISOString() };
-        await persistAll();
-        renderBoard();
-        renderItinerary();
-        showToast("已匯入並寫入本機資料庫");
+        const next = parsed.state || parsed;
+        if (!Array.isArray(next.items)) throw new Error();
+        await commitState({ items: next.items, days: next.days || createEmptyDays() });
+        showToast("已匯入並同步");
       } catch {
         showToast("JSON 格式錯誤");
       }
-    }
-
-    async function resetDemo() {
-      state = structuredClone(DEFAULT_STATE);
-      await persistAll();
-      renderBoard();
-      renderItinerary();
-      showToast("已還原預設範例");
     }
 
     function esc(s) {
       return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    if (channel) {
-      channel.onmessage = () => loadInitialData();
-    }
-    loadInitialData();
+    (async function boot() {
+      try {
+        db = await openDB();
+        snapshots = (await idbGetAll("snapshots")).sort((a, b) => b.snapId - a.snapId);
+      } catch {}
+      state = await loadLocalCache();
+      renderAll();
+      if (initSupabase()) await pullFromCloud(false);
+    })();
   </script>
 </body>
 </html>
